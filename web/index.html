@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perbandingan Perkalian Matriks — Standard O(n³) vs Strassen O(n^log₂7)</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1>Standard O(n&sup3;) vs Strassen O(n<sup>log₂7</sup>)</h1>
+      <p>Proyeksi Migrasi Penduduk (P<sub>k</sub> = P<sub>0</sub> &times; M<sup>k</sup>) &mdash; Data BPS Tahun 2022</p>
+    </header>
+
+    <div id="error-box" class="alert alert-error hidden"></div>
+
+    <!-- 1. PILIHAN PRESET -->
+    <section class="panel">
+      <h2>1. Pilihan Preset</h2>
+      <form id="preset-form" class="controls">
+        <div class="field field-grow">
+          <label for="preset-select">Preset Data BPS 2022</label>
+          <select id="preset-select"></select>
+        </div>
+
+        <div class="field">
+          <label for="periods-input">Periode (k)</label>
+          <input id="periods-input" type="number" min="1" max="50" value="5" />
+        </div>
+
+        <div class="field">
+          <label for="threshold-select">Threshold Strassen</label>
+          <select id="threshold-select">
+            <option value="64" selected>64 (Hybrid)</option>
+            <option value="32">32 (Hybrid)</option>
+            <option value="16">16 (Hybrid)</option>
+            <option value="1">1 (Pure)</option>
+          </select>
+        </div>
+
+        <div class="field field-btn">
+          <button type="submit" id="btn-run">Hitung</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. GRAF PERBANDINGAN -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>2. Graf Perbandingan</h2>
+        <div class="mode-switch">
+          <button type="button" id="btn-mode-scale" class="active">Skalabilitas (n)</button>
+          <button type="button" id="btn-mode-period">Per Periode (M<sup>k</sup>)</button>
+        </div>
+      </div>
+
+      <div id="summary-line" class="summary-line">Memuat data...</div>
+      <div id="notice-box" class="alert alert-warn hidden"></div>
+
+      <div class="chart-wrap">
+        <canvas id="comparison-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- 3. TABEL POPULASI -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>3. Tabel Populasi (<span id="table-formula">P<sub>5</sub> = P<sub>0</sub> &times; M<sup>5</sup></span>)</h2>
+        <span id="table-meta" class="muted"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-no">No</th>
+              <th>Nama Wilayah</th>
+              <th class="num">Populasi Awal (P<sub>0</sub>)</th>
+              <th class="num">Populasi Proyeksi (<span id="col-pk">P<sub>5</sub></span>)</th>
+              <th class="num">Selisih (Jiwa)</th>
+              <th class="num">Perubahan (%)</th>
+            </tr>
+          </thead>
+          <tbody id="pop-tbody">
+            <tr><td colspan="6" class="empty">Memuat tabel populasi...</td></tr>
+          </tbody>
+          <tfoot id="pop-tfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
