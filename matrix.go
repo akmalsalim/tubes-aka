@@ -59,17 +59,6 @@ func StrassenMultiply(a, b Matrix, threshold int) Matrix {
 		return StandardMultiply(a, b)
 	}
 
-	op := func(x, y Matrix, sign float64) Matrix {
-		sz := len(x)
-		out := NewMatrix(sz)
-		for i := 0; i < sz; i++ {
-			for j := 0; j < sz; j++ {
-				out[i][j] = x[i][j] + sign*y[i][j]
-			}
-		}
-		return out
-	}
-
 	// Divide: pecah A dan B menjadi 4 kuadran berukuran (n/2) x (n/2)
 	half := n / 2
 	a11, a12, a21, a22 := NewMatrix(half), NewMatrix(half), NewMatrix(half), NewMatrix(half)
@@ -86,19 +75,19 @@ func StrassenMultiply(a, b Matrix, threshold int) Matrix {
 	}
 
 	// Conquer: 7 perkalian rekursif Strassen (P1 .. P7)
-	p1 := StrassenMultiply(op(a11, a22, 1), op(b11, b22, 1), threshold)
-	p2 := StrassenMultiply(op(a21, a22, 1), b11, threshold)
-	p3 := StrassenMultiply(a11, op(b12, b22, -1), threshold)
-	p4 := StrassenMultiply(a22, op(b21, b11, -1), threshold)
-	p5 := StrassenMultiply(op(a11, a12, 1), b22, threshold)
-	p6 := StrassenMultiply(op(a21, a11, -1), op(b11, b12, 1), threshold)
-	p7 := StrassenMultiply(op(a12, a22, -1), op(b21, b22, 1), threshold)
+	p1 := StrassenMultiply(addMatrix(a11, a22), addMatrix(b11, b22), threshold)
+	p2 := StrassenMultiply(addMatrix(a21, a22), b11, threshold)
+	p3 := StrassenMultiply(a11, subMatrix(b12, b22), threshold)
+	p4 := StrassenMultiply(a22, subMatrix(b21, b11), threshold)
+	p5 := StrassenMultiply(addMatrix(a11, a12), b22, threshold)
+	p6 := StrassenMultiply(subMatrix(a21, a11), addMatrix(b11, b12), threshold)
+	p7 := StrassenMultiply(subMatrix(a12, a22), addMatrix(b21, b22), threshold)
 
 	// Combine: susun 4 kuadran hasil lalu gabungkan menjadi matriks n x n
-	c11 := op(op(op(p1, p4, 1), p5, -1), p7, 1)
-	c12 := op(p3, p5, 1)
-	c21 := op(p2, p4, 1)
-	c22 := op(op(op(p1, p2, -1), p3, 1), p6, 1)
+	c11 := addMatrix(subMatrix(addMatrix(p1, p4), p5), p7)
+	c12 := addMatrix(p3, p5)
+	c21 := addMatrix(p2, p4)
+	c22 := addMatrix(addMatrix(subMatrix(p1, p2), p3), p6)
 
 	c := NewMatrix(n)
 	for i := 0; i < half; i++ {
@@ -106,6 +95,30 @@ func StrassenMultiply(a, b Matrix, threshold int) Matrix {
 		copy(c[i][half:], c12[i])
 		copy(c[i+half][:half], c21[i])
 		copy(c[i+half][half:], c22[i])
+	}
+	return c
+}
+
+// addMatrix menjumlahkan dua matriks berukuran sama (C = A + B).
+func addMatrix(a, b Matrix) Matrix {
+	n := len(a)
+	c := NewMatrix(n)
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			c[i][j] = a[i][j] + b[i][j]
+		}
+	}
+	return c
+}
+
+// subMatrix mengurangkan dua matriks berukuran sama (C = A - B).
+func subMatrix(a, b Matrix) Matrix {
+	n := len(a)
+	c := NewMatrix(n)
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			c[i][j] = a[i][j] - b[i][j]
+		}
 	}
 	return c
 }
