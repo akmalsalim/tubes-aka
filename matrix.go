@@ -99,27 +99,49 @@ func StrassenMultiply(a, b Matrix, threshold int) Matrix {
 	return c
 }
 
-// addMatrix menjumlahkan dua matriks berukuran sama (C = A + B).
+// addMatrix menjumlahkan dua matriks berukuran 2^k x 2^k (C = A + B) secara rekursif (Divide & Conquer).
 func addMatrix(a, b Matrix) Matrix {
 	n := len(a)
 	c := NewMatrix(n)
-	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
-			c[i][j] = a[i][j] + b[i][j]
-		}
+	if n == 0 {
+		return c
 	}
+	var rec func(row, col, size int)
+	rec = func(row, col, size int) {
+		if size == 1 {
+			c[row][col] = a[row][col] + b[row][col]
+			return
+		}
+		half := size / 2
+		rec(row, col, half)
+		rec(row, col+half, half)
+		rec(row+half, col, half)
+		rec(row+half, col+half, half)
+	}
+	rec(0, 0, n)
 	return c
 }
 
-// subMatrix mengurangkan dua matriks berukuran sama (C = A - B).
+// subMatrix mengurangkan dua matriks berukuran 2^k x 2^k (C = A - B) secara rekursif (Divide & Conquer).
 func subMatrix(a, b Matrix) Matrix {
 	n := len(a)
 	c := NewMatrix(n)
-	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
-			c[i][j] = a[i][j] - b[i][j]
-		}
+	if n == 0 {
+		return c
 	}
+	var rec func(row, col, size int)
+	rec = func(row, col, size int) {
+		if size == 1 {
+			c[row][col] = a[row][col] - b[row][col]
+			return
+		}
+		half := size / 2
+		rec(row, col, half)
+		rec(row, col+half, half)
+		rec(row+half, col, half)
+		rec(row+half, col+half, half)
+	}
+	rec(0, 0, n)
 	return c
 }
 
